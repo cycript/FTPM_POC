@@ -214,8 +214,14 @@ Trying to read or write with flashrom confirms the chip is in fact 8 megabytes
 
 - 2. Here's the part where we split the 24MB Prepared file into an 8MB / 16 MB Split to flash with flashrom onto our SPI Flash chips
 
-- I go to the address `0x800000` and **move** (remove from source) all the bytes into a new file called "giga.bin" 
-> because we know the first 8MB are from the gigadevice spi chip
+  `scripts/split-bios.ps1` does this split for you (first 8 MiB to `giga.bin`, the rest to `winbond.bin`, then verifies the parts reassemble byte for byte). The chip sizes and file names are parameters, so other boards use the same script:
+
+  ```powershell
+  .\scripts\split-bios.ps1 -File .\bios.bin -OutputDir .\chips
+  ```
+
+  Doing it by hand in a hex editor works too: go to the address `0x800000` and **move** (remove from source) all the bytes into a new file called "giga.bin" 
+  > because we know the first 8MB are from the gigadevice spi chip
 
 ![NEW_CREATED_GIGADEVICE_.BIN](images/image-32.png)
 
