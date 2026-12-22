@@ -30,9 +30,12 @@ Optionally, [UEFITool](https://github.com/LongSoft/UEFITool)
 
 ## The Process: 
 ### 1.  Find out our motherboard Name and Get its BIOS Update files from the manufacturer
-- You can either type this command in a windows command line terminal 
+- You can either open a PowerShell terminal and run
 
-`wmic baseboard get manufacturer, product`
+`Get-CimInstance Win32_BaseBoard | Select-Object Manufacturer, Product`
+
+> WMI (WMIC) was deprecated and removed by default in Windows 11 24H2, so the older
+> `wmic baseboard get manufacturer, product` only works on systems where WMIC is still installed.
 
 
 ![WMIC_MOBO_NAME](images/image.png)
@@ -89,7 +92,7 @@ This is because the downloaded file is encapsulated with additional data, we can
 --- 
 
 ### 3. Read the BIOS Image off our Motherboards.
-- Depending on how you've decided to approach Read/Write access to your motherboard, you will have to choose how you're going to read the bios files off you.
+- Depending on how you've decided to approach Read/Write access to your motherboard, you will have to choose how you're going to read the bios files off it.
 
 > AFU-Win-Gui Should work for almost everyone as motherboards don't usually implement read protections, only write protections.
 
@@ -116,11 +119,14 @@ This is because the downloaded file is encapsulated with additional data, we can
 ---
 ### 4. Editing the vanilla BIOS Files
 - Before we begin editing the vanilla bios files, let's get the original UUID/Serial Number from our machine.
-- In a command line terminal, execute
+- Open a PowerShell terminal and run
 
-`wmic csproduct get uuid`
+`Get-CimInstance Win32_CSProduct | Select-Object UUID`
 
-`wmic baseboard get serialnumber`
+`Get-CimInstance Win32_BaseBoard | Select-Object SerialNumber`
+
+> On systems where WMIC is still installed, the older `wmic csproduct get uuid` and
+> `wmic baseboard get serialnumber` give the same values.
 
 ![WMIC_MOBO_SERIALS](images/image-19.png)
 
@@ -178,7 +184,7 @@ My serials (I set these specifically for this guide)
 --- 
 ### 5. Flashing the Modified Vanilla BIOS
 - If you don't have a write-protected bios, you might be able to write the Bios file from AFU-WIN-GUI itself, but this will likely **not work**, as we need to write all sections of your bios, but you are free to try.
-- I personally never used APTIO V to read my read my bios flash chips because I'm on a write-protected Asus Motherboard.
+- I personally never used APTIO V to read my bios flash chips because I'm on a write-protected Asus Motherboard.
 it involved a lot of experimentation with the CH341 until I figured it out.
 
 ![AFU_WIN_FAILED_ERASE](images/image-26.png)
@@ -261,6 +267,6 @@ Trying to read or write with flashrom confirms the chip is in fact 8 megabytes
 # TL;DR, what did we do here?
 - We just flashed stock firmware for our BIOS with UUID/Serial numbers that we put in manually
 
-- Why is a ch341 needed? Because a normal BIOS flash/update will not overwrite all sections (which is why you normally maintain serials after bios updates), while here our goal is to destory all data.
+- Why is a ch341 needed? Because a normal BIOS flash/update will not overwrite all sections (which is why you normally maintain serials after bios updates), while here our goal is to destroy all data.
 
 - This has been used since 2022 and there have been no issues regarding its functionality.
